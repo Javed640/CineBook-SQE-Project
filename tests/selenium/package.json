@@ -1,0 +1,14 @@
+{
+  "name": "selenium",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node login.test.js && node search.test.js && node invalid_search.test.js && node registration.test.js && node booking.test.js && node cancellation.test.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "selenium-webdriver": "^4.51.0"
+  }
+}
