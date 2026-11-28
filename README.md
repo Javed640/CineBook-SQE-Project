@@ -98,6 +98,12 @@ Selected function: booking_error()
 - Function statement coverage: 100%
 - Function branch coverage: 100%
 
+Install White-Box testing dependencies:
+
+```bash
+python -m pip install pytest pytest-cov
+```
+
 Run White-Box tests:
 
 ```bash
