@@ -2,6 +2,8 @@
 
 **Branch:** `testing/blackbox` · **Prepared:** 2026-11-28 · **Source suite:** `tests/blackbox_test_cases.xlsx` (49 cases after review)
 
+> **Actual automation (verified):** Member 2 automated only **TC-01, TC-03, TC-04, TC-05, TC-13 and TC-26**, as recorded in `reports/Member_2_Javed_Ali/Selenium_Report.md` (branch `testing/whitebox-selenium`). Those six are marked `Yes` in the workbook; every other case is marked `No`. The table below remains the original handoff recommendation.
+
 This document fulfils task 14: *share selected test cases with Member 2 for Selenium automation*. The full manual suite remains the authoritative specification; the cases below are the subset judged stable, repeatable and valuable to automate in the browser.
 
 ## Selection criteria

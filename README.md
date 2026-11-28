@@ -66,10 +66,27 @@ Available genres: Action, Animation, Adventure, Comedy, Drama, Sci-Fi, Thriller,
 - `templates/`: login/registration, movie catalogue, customer tickets and admin pages.
 - `static/`: CSS, JavaScript and local posters.
 - `instance/`: generated automatically, ignored by Git.
+- `docs/`: black-box analysis, test scenarios, state diagram and automation handoff.
+- `tests/`: `blackbox_test_cases.xlsx` (49 cases); Selenium scripts live on the `testing/whitebox-selenium` branch.
+- `reports/`: `blackbox_results.xlsx`, `defect_report.md`, `blackbox_screenshots/` and the Member 2 report folder.
 
-## Scope for SQE Assignment 3
+## SQE Assignment 3 — testing deliverables and report paths
 
-The application is supplied without test cases, test execution results, CFG diagrams, Selenium scripts, Postman collections, JMeter plans, defect reports or final assignment report. These remain the group's work. No deliberate defects have been introduced. Formal testing has not been performed; a two-day test effort is a goal, not a guarantee. The repository is ready to initialize with Git; actual contributions and pull requests must be made by group members.
+Formal testing **has been performed**. No deliberate defects were introduced into the application; the one defect found (DR-01) is an unintended implementation issue identified by testing. Application source files (`app.py`, `templates/`, `static/`) were not modified by the testing work.
+
+| Deliverable | Current path / location |
+|---|---|
+| Black-box test scenarios (9) | `docs/test_scenarios.md` |
+| Black-box technique analysis and traceability | `docs/blackbox_analysis.md` |
+| Booking state transition diagram | `docs/state_transition.png` |
+| Selenium automation handoff (Member 1 → Member 2) | `docs/selenium_handoff.md` |
+| Black-box test cases (49) | `tests/blackbox_test_cases.xlsx` |
+| Manual execution results and Pass/Fail | `reports/blackbox_results.xlsx` |
+| Defect report (DR-01) | `reports/defect_report.md` |
+| Execution and defect screenshots (15) | `reports/blackbox_screenshots/` |
+| Selenium automation report (Member 2) | `reports/Member_2_Javed_Ali/Selenium_Report.md` on branch `testing/whitebox-selenium` |
+
+Member 1's work is on branch `testing/blackbox` (pull request to `main`). Member 2's Selenium report and scripts are on branch `testing/whitebox-selenium`. Only six black-box cases were automated: TC-01, TC-03, TC-04, TC-05, TC-13 and TC-26; all other cases remain manual-only and are marked `No` in the automation column of `tests/blackbox_test_cases.xlsx`.
 
 ## Reset local demo data
 
