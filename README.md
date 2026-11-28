@@ -78,3 +78,99 @@ Only if you intend to delete all local accounts (except the re-created admin), m
 ## Catalogue prices
 
 Initial example prices (PKR per seat): Brave New World 850; Civil War 750; Infinity War 950; Kung Fu Panda 3 600; Zootopia 650; Rise of the Guardians 600; The Incredibles 650; Rango 550. Admin can change them. Existing databases retain their saved prices.
+
+## Member 2 - White-Box and Selenium Testing
+
+### Tester Information
+
+- Member: Javed Ali
+- Branch: testing/whitebox-selenium
+- Application: CineBook
+
+### White-Box Testing
+
+Selected function: booking_error()
+
+- Cyclomatic complexity: 7
+- Independent basis paths: 7
+- Total test cases: 12
+- Passed: 12
+- Function statement coverage: 100%
+- Function branch coverage: 100%
+
+Run White-Box tests:
+
+```bash
+python -m pytest tests/whitebox/test_whitebox.py -v
+```
+
+### Selenium Automation Testing
+
+Tools:
+
+- Selenium WebDriver
+- JavaScript
+- Node.js
+- Google Chrome
+
+Automated test cases:
+
+| Test ID | Scenario | Result |
+|---|---|---|
+| TC-03 | Valid Login | PASS |
+| TC-04 | Invalid Login | PASS |
+| Additional | Existing Movie Search | PASS |
+| TC-05 | Non-Existing Movie Search | PASS |
+| TC-01 | Valid Registration | PASS |
+| TC-13 | Book Six Seats | PASS |
+| TC-26 | Cancel Confirmed Booking | PASS |
+
+Total automated test cases: 7
+
+### Running Selenium Tests
+
+Start the Flask application in a separate terminal:
+
+```bash
+python run.py
+```
+
+Install Selenium dependencies:
+
+```bash
+cd tests/selenium
+npm ci
+```
+
+Use an existing customer test account with the email
+selenium.test@javed.com.
+
+Configure test credentials in PowerShell:
+
+```powershell
+$env:CINEBOOK_TEST_PASSWORD = (New-Object System.Net.NetworkCredential("", (Read-Host "Customer password" -AsSecureString))).Password
+$env:CINEBOOK_ADMIN_EMAIL = Read-Host "Admin email"
+$env:CINEBOOK_ADMIN_PASSWORD = (New-Object System.Net.NetworkCredential("", (Read-Host "Admin password" -AsSecureString))).Password
+```
+
+Run all Selenium tests:
+
+```bash
+npm test
+```
+
+The cancellation test automatically creates a booking,
+confirms it through the admin panel and cancels it
+through the customer account.
+
+Run tests using a test database with available future
+movie showtimes and sufficient available seats.
+Registration and booking tests create test data.
+
+### Testing Reports
+
+- [White-Box Testing Report](reports/Member_2_Javed_Ali/Whitebox_Report.md)
+- [Selenium Testing Report](reports/Member_2_Javed_Ali/Selenium_Report.md)
+- [Control Flow Graph](reports/Member_2_Javed_Ali/04_control_flow_graph.drawio)
+- [Coverage Results](reports/whitebox_coverage.json)
+
