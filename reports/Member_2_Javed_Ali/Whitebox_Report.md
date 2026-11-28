@@ -3,7 +3,7 @@
 **Project:** CineBook – Cinema Ticket Booking System  
 **Course:** SE3002 – Software Quality Engineering  
 **Performed by:** Javed Ali  
-**GitHub Branch:** `testing/selenium`  
+**GitHub Branch:** `testing/whitebox-selenium`  
 **Tools Used:** VS Code, Python, pytest, pytest-cov, Coverage.py and Draw.io
 
 ## 1. Objective
