@@ -1,6 +1,7 @@
 # CineBook – JMeter Performance Testing Report
 
 ## 1. Objective
+
 To evaluate the performance of the CineBook application using Apache JMeter by testing the `GET /api/movies` endpoint with 5 and 20 concurrent virtual users.
 
 ## 2. Test Configuration
@@ -18,34 +19,44 @@ To evaluate the performance of the CineBook application using Apache JMeter by t
 | Metric | 5 Users | 20 Users |
 |---|---:|---:|
 | Total Samples | 50 | 200 |
-| Average Response Time | 12 ms | 11 ms |
-| Median Response Time | 8 ms | 10 ms |
-| 90th Percentile | 11 ms | 16 ms |
-| 95th Percentile | 11 ms | 21 ms |
-| Maximum Response Time | 89 ms | 80 ms |
-| Minimum Response Time | 6 ms | 4 ms |
+| Average Response Time | 12 ms | 4 ms |
+| Median Response Time | 8 ms | 4 ms |
+| 90th Percentile | 11 ms | 6 ms |
+| 95th Percentile | 11 ms | 6 ms |
+| 99th Percentile | 89 ms | 8 ms |
+| Maximum Response Time | 89 ms | 38 ms |
+| Minimum Response Time | 6 ms | 2 ms |
 | Error Rate | 0.00% | 0.00% |
-| Throughput | 12.5 requests/sec | 41.16 requests/sec |
+| Throughput | 12.5 requests/sec | 42.56 requests/sec |
 
 ## 4. Analysis and Comparison
 
 The 5-user test generated 50 requests, while the 20-user test generated 200 requests.
 
-The average response time remained almost unchanged, decreasing from 12 ms to 11 ms. Throughput increased from approximately 12.5 to 41.16 requests per second.
+The average response time decreased from 12 ms to 4 ms. Throughput increased from approximately 12.5 to 42.56 requests per second.
 
-The 95th percentile increased from 11 ms to 21 ms, indicating that some requests took longer under the higher concurrent workload. However, both tests recorded a 0% error rate.
+The 20-user test recorded a maximum response time of 38 ms, with a 0% error rate. Both tests completed successfully without recorded request failures.
+
+These results indicate that the API handled the tested workloads successfully. However, these short tests do not establish the application's maximum capacity or guarantee performance under substantially higher workloads.
 
 ## 5. Conclusion
 
-The `GET /api/movies` endpoint handled both tested workloads successfully, with no recorded request failures. The results indicate that the endpoint performed consistently under the tested conditions.
+The `GET /api/movies` endpoint handled both tested workloads successfully, with no recorded request failures.
 
-However, these short tests do not establish the application's maximum capacity or guarantee performance under substantially higher workloads.
+The 20-user test processed 200 requests with an average response time of 4 ms and a throughput of approximately 42.56 requests per second.
+
+Overall, the results indicate that the endpoint performed successfully under the tested conditions. Further testing with higher user loads and longer durations would be needed to determine the application's maximum capacity.
 
 ## 6. Evidence Files
 
+### JMeter Test Plans
 - `tests/jmeter/CineBook_Performance_Test.jmx`
 - `tests/jmeter/CineBook_20_Users.jmx`
+
+### CSV Results
 - `tests/jmeter/JMeter_5_Users.csv`
 - `tests/jmeter/JMeter_20_Users.csv`
-- `tests/jmeter/JMeter_5_Users_Screenshot.png`
-- `tests/jmeter/JMeter_20_Users_Screenshot.png`
+
+### Screenshots
+- `jmeter_screenshots/JMeter_5_Users_Screenshot.png`
+- `jmeter_screenshots/JMeter_20_Users_Screenshot.png`
