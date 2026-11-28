@@ -32,7 +32,7 @@ The assignment requires six techniques to be applied to the registration, login,
 6. **Add experience-based probes** (wildcards, case variants, duplicate submissions, script-like text, past dates) → error-guessing cases.
 7. **Map every case to a requirement** and mark the cases best suited to Selenium automation for Member 2 (see `docs/selenium_handoff.md`).
 
-The suite contains **37 atomic test cases** (requirement: ≥ 12), each executed manually against the running application on 2026-11-28.
+The suite contains **49 atomic test cases** (requirement: ≥ 12). The original 37 cases were executed manually against the running application on 2026-11-28; after review, 12 supplementary cases (TC-38 … TC-49) were added for the missing boundary values and Decision Table Rule R3 and executed the same day.
 
 ---
 
@@ -55,15 +55,16 @@ The suite contains **37 atomic test cases** (requirement: ≥ 12), each executed
 
 **Idea:** test exactly at and immediately either side of each documented limit, because errors cluster at boundaries.
 
-| Field / rule | Min−1 | Min | Min+1 | Max−1 | Max | Max+1 | Result |
+| Field / rule | Min−1 | Min | Min+1 | Max−1 | Max | Max+1 | Cases |
 |---|---|---|---|---|---|---|---|
-| Name length (2–80) | 1 char → `400` | 2 chars → `201` | — | — | 80 chars | 81 chars | TC-06, TC-07 |
-| Password length (8–64) | 7 chars → `400` | 8 chars → `201` | — | — | 64 chars | 65 chars | TC-08, TC-09 |
-| Seats per booking (1–6) | 0 → `400` | 1 → `201` | — | 5 | 6 → `201` | 7 → `400` | TC-10…TC-13 |
-| Price (100–10,000, integer) | 99 → `400` | 100 → `201` | — | 9,999 | 10,000 → `201` | 10,001 → `400` | TC-14…TC-17 |
-| Description length (≤ 500) | — | — | — | 499 | 500 → `201` | 501 → `400` | TC-18 |
+| Name length (2–80) | 1 char → `400` | 2 chars → `201` | 3 chars | 79 chars | 80 chars → `201` | 81 chars → `400` | TC-06, TC-07, TC-38, TC-39 |
+| Password length (8–64) | 7 chars → `400` | 8 chars → `201` | 9 chars | 63 chars | 64 chars → `201` | 65 chars → `400` | TC-08, TC-09, TC-40, TC-41 |
+| Password UTF-8 bytes (≤ 72) | 71 bytes | 72 bytes needed by length rule | — | — | 72 bytes → `201` | 73 bytes → `400` | TC-46, TC-47 |
+| Seats per booking (1–6) | 0 → `400` | 1 → `201` | 2 seats | 5 seats → `201` | 6 → `201` | 7 → `400` | TC-10…TC-13, TC-43 |
+| Price (100–10,000, integer) | 99 → `400` | 100 → `201` | 101 → `201` | 9,999 → `201` | 10,000 → `201` | 10,001 → `400` | TC-14…TC-17, TC-44, TC-45 |
+| Description length (≤ 500) | — | — | — | 499 chars | 500 chars → `201` | 501 → `400` | TC-18, TC-42 |
 
-All tested boundaries behaved as specified (16 BVA cases passed). A supplementary probe confirmed that a float price (`650.0`) is correctly rejected by the integer type check.
+All tested boundaries behaved as specified (**23 BVA cases passed** — 13 original plus 10 supplementary). A supplementary probe confirmed that a float price (`650.0`) is correctly rejected by the integer type check.
 
 ---
 
@@ -82,7 +83,7 @@ All tested boundaries behaved as specified (16 BVA cases passed). A supplementar
 | R5 | Yes | Yes | Yes | Yes | No | `409` “Some seats are no longer available.” |
 | R6 | Yes | Yes | Yes | Yes | Yes | `201` pending booking, price = price × seats |
 
-`-` = don't care. **Cases derived:** TC-19 (R1), TC-20 (R2), TC-10/TC-11/TC-21 (R4), TC-22 (R5), TC-12/TC-13 (R6). A companion table for admin-only endpoints was exercised by TC-23 (`403` for a customer).
+`-` = don't care. **Cases derived:** TC-19 (R1), TC-20 (R2), **TC-48 / TC-49 (R3 — non-integer `movie_id` → `400`, unknown `movie_id` → `404`)**, TC-10/TC-11/TC-21 (R4), TC-22 (R5), TC-12/TC-13 (R6). A companion table for admin-only endpoints was exercised by TC-23 (`403` for a customer). Every rule now has at least one mapped test case.
 
 ---
 
@@ -97,10 +98,12 @@ All tested boundaries behaved as specified (16 BVA cases passed). A supplementar
 | Pending | Admin rejects | booking still pending | **Rejected** (terminal) | `200`, seats released |
 | Pending | Customer cancels | owner, before showtime | **Cancelled** (terminal) | `200`, seats released |
 | Confirmed | Customer cancels | owner, before showtime | **Cancelled** (terminal) | `200`, seats released |
-| Confirmed | Admin confirms / rejects again | status is not pending | Confirmed / Rejected | `409` “Only pending bookings can be reviewed.” |
-| Rejected / Cancelled | Customer cancels again | status terminal | same state | `409` “This booking cannot be cancelled.” |
+| Confirmed | Admin confirms / rejects again | status is not pending | **Confirmed (unchanged)** | `409` “Only pending bookings can be reviewed.” |
+| Rejected / Cancelled | Customer cancels again | status terminal | **Rejected / Cancelled (unchanged)** | `409` “This booking cannot be cancelled.” |
 
-**Cases derived:** TC-24…TC-29 (6 cases). All passed, including both seat-release checks.
+**Invalid transitions never change the stored state.** A rejected request returns `409` and the booking stays in its current state — for example, trying to reject an already confirmed booking leaves it `Confirmed`; it does **not** move to `Rejected`. Similarly, cancelling a cancelled booking leaves it `Cancelled`.
+
+**Cases derived:** TC-24…TC-29 (6 cases). All passed, including both seat-release checks and the invalid-transition checks.
 
 ---
 
@@ -139,12 +142,12 @@ Both API-level scenarios passed; screenshots of the browser journey are in `repo
 | Technique | Cases | Case IDs | Pass / Fail |
 |---|---:|---|---|
 | Equivalence Partitioning | 5 | TC-01…TC-05 | 5 / 0 |
-| Boundary Value Analysis | 13 | TC-06…TC-18 | 13 / 0 |
-| Decision Table Testing | 5 | TC-19…TC-23 | 5 / 0 |
+| Boundary Value Analysis | 23 | TC-06…TC-18, TC-38…TC-47 | 23 / 0 |
+| Decision Table Testing | 7 | TC-19…TC-23, TC-48…TC-49 | 7 / 0 |
 | State Transition Testing | 6 | TC-24…TC-29 | 6 / 0 |
 | Scenario-Based Testing | 2 | TC-30…TC-31 | 2 / 0 |
 | Error Guessing | 6 | TC-32…TC-37 | 5 / 1 |
-| **Total** | **37** | TC-01…TC-37 | **36 / 1** |
+| **Total** | **49** | TC-01…TC-49 | **48 / 1** |
 
 Every one of the six required techniques has at least five cases; the six techniques together cover all five target features.
 
@@ -153,6 +156,7 @@ Every one of the six required techniques has at least five cases; the six techni
 ## 10. Execution summary and handoff
 
 - **Environment:** local Flask development server (`http://127.0.0.1:5000`), SQLite demo database reset before the recorded run, Python 3.12, Chrome 157 headless for UI evidence.
-- **Execution:** all 37 cases executed manually on 2026-11-28. Detailed expected/actual/status values are in `reports/blackbox_results.xlsx`.
+- **Execution:** all 49 cases executed manually on 2026-11-28 (37 original + 12 supplementary cases after review). Detailed expected/actual/status values are in `reports/blackbox_results.xlsx`.
 - **Defects:** 1 defect raised — **DR-01** (unescaped SQL LIKE wildcards in `GET /api/movies?search=`); full details in `reports/defect_report.md`.
+- **Review corrections applied:** BVA counts harmonised (23 cases), Rule R3 mapped to TC-48/TC-49, invalid-transition next states corrected to “unchanged”, distinct wildcard screenshots with the query visible, and case-matched evidence for TC-04, TC-26, TC-29 and TC-37.
 - **Automation handoff:** the stable, high-value cases selected for Member 2's Selenium work, with locators and rationale, are listed in `docs/selenium_handoff.md`.
