@@ -1,0 +1,378 @@
+{
+  "info": {
+    "_postman_id": "e40f8699-4f6f-46d7-9309-ede218e04d08",
+    "name": "CineBook API Testing",
+    "description": "Member 3 SQE Assignment 3 API test collection. Run against the locally deployed CineBook Flask application only. Login first; Postman retains the Flask session cookie for protected requests. Run requests in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60138763",
+    "_collection_link": "https://go.postman.co/collection/60138763-e40f8699-4f6f-46d7-9309-ede218e04d08?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Health check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "const json = pm.response.json();",
+              "pm.test('API reports online', function () { pm.expect(json.data.status).to.eql('online'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
+        },
+        "description": "Public endpoint. Confirms that the local Flask API is running."
+      },
+      "response": []
+    },
+    {
+      "name": "02 - List movies",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "const json = pm.response.json();",
+              "pm.test('Success flag is true', function () { pm.expect(json.success).to.eql(true); });",
+              "pm.test('Movie data is an array', function () { pm.expect(json.data).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/movies",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "movies"
+          ]
+        },
+        "description": "Public catalogue request."
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Admin login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "const json = pm.response.json();",
+              "pm.test('Login response contains user data', function () { pm.expect(json.data).to.be.an('object'); pm.expect(json.data).to.have.property('email'); });",
+              "pm.environment.set('adminEmail', json.data.email);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@cinema.com\",\n  \"password\": \"Admin@1234\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Signs in using the local demonstration admin account. Postman should retain the session cookie automatically."
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Negative login (wrong password)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "const json = pm.response.json();",
+              "pm.test('Error response indicates failure', function () { pm.expect(json.success).to.eql(false); });",
+              "pm.test('Error message is present', function () { pm.expect(json.message).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@cinema.com\",\n  \"password\": \"WrongPassword123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Negative authentication test. Expected result is HTTP 401."
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Get admin movies",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "const json = pm.response.json();",
+              "pm.test('Admin movie data is an array', function () { pm.expect(json.data).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/movies",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "movies"
+          ]
+        },
+        "description": "Protected admin request; requires the session cookie from the Admin login request."
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Create test movie",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = new Date(Date.now() + 24 * 60 * 60 * 1000);",
+              "const pad = n => String(n).padStart(2, '0');",
+              "const localDateTime = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;",
+              "pm.environment.set('futureShowtime', localDateTime);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "const json = pm.response.json();",
+              "pm.test('Created movie has expected title', function () { pm.expect(json.data.title).to.eql('Postman Test Movie'); });",
+              "pm.environment.set('testMovieId', json.data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman Test Movie\",\n  \"genre\": \"Drama\",\n  \"description\": \"Temporary movie created for API testing.\",\n  \"poster\": \"default\",\n  \"price\": 500,\n  \"showtime\": \"{{futureShowtime}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/movies",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "movies"
+          ]
+        },
+        "description": "Creates a temporary movie. Run after Admin login. The request stores its ID in testMovieId."
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Update test movie",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "const json = pm.response.json();",
+              "pm.test('Movie title was updated', function () { pm.expect(json.data.title).to.eql('Postman Test Movie Updated'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman Test Movie Updated\",\n  \"genre\": \"Drama\",\n  \"description\": \"Temporary movie updated for API testing.\",\n  \"poster\": \"default\",\n  \"price\": 550,\n  \"showtime\": \"{{futureShowtime}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/movies/{{testMovieId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "movies",
+            "{{testMovieId}}"
+          ]
+        },
+        "description": "Updates the temporary movie created by request 06."
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Archive test movie",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is JSON', function () { pm.response.to.be.json; });",
+              "const json = pm.response.json();",
+              "pm.test('Movie is removed from active catalogue', function () { pm.expect(json.success).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/movies/{{testMovieId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "movies",
+            "{{testMovieId}}"
+          ]
+        },
+        "description": "Archives the temporary movie created by this collection. The app's DELETE behavior is a soft archive, not a physical database deletion."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "testMovieId",
+      "value": ""
+    },
+    {
+      "key": "futureShowtime",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": ""
+    }
+  ]
+}
