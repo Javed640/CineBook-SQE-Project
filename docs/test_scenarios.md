@@ -21,7 +21,7 @@ A **test scenario** is a high-level, end-user-oriented situation that describes 
 | **Steps** | 1. Open `/` and select **Create account**. 2. Fill name, email, password and confirmation. 3. Submit the form (or call `POST /api/auth/register`). 4. Observe the response and message. |
 | **Expected result** | Valid data → `201` with “Account created. Please log in.” Invalid data → `400` (or `409` for duplicates) with the matching validation message. No account is ever created with `is_admin = true`. |
 | **Postconditions** | Valid case: one new customer row exists; user is *not* signed in yet. |
-| **Techniques / TCs** | Equivalence Partitioning, Boundary Value Analysis, Error Guessing — TC-01, TC-02, TC-06…TC-09, TC-32, TC-34, TC-37 |
+| **Techniques / TCs** | Equivalence Partitioning, Boundary Value Analysis, Error Guessing — TC-01, TC-02, TC-06…TC-09, TC-32, TC-34, TC-37; supplementary boundaries TC-38…TC-41, TC-46, TC-47 |
 | **Evidence** | `reports/blackbox_screenshots/02_registration_validation_error.png`, `03_registration_success.png` |
 
 ## S-02 — Customer signs in and finds a movie
@@ -46,10 +46,10 @@ A **test scenario** is a high-level, end-user-oriented situation that describes 
 | **Objective** | Verify seat selection limits, total-price calculation and seat locking. |
 | **Preconditions** | Customer is signed in; target movie is active with a future showtime; chosen seats are currently available. |
 | **Input data** | `movie_id` (integer) and `seats` list; boundary counts 0, 1, 6, 7; duplicate labels; already-locked labels. |
-| **Steps** | 1. Click **Book now** on a bookable card. 2. Choose seats in the dialog. 3. Submit. 4. Re-open the seat map and attempt to book the same seat again. |
+| **Steps** | 1. Click **Book now** on a bookable card. 2. Choose seats in the dialog. 3. Submit. 4. Re-open the seat map and attempt to book the same seat again. Also try a non-integer `movie_id` and an unknown `movie_id`. |
 | **Expected result** | 1–6 distinct available seats → `201` pending reservation with `total_price = price × seat_count`. 0 or 7 seats → `400`; duplicates → `400`; locked seats → `409`. Pending and confirmed bookings keep seats unavailable. |
 | **Postconditions** | A pending reservation exists; selected seats are locked for every other booking attempt. |
-| **Techniques / TCs** | Boundary Value Analysis, Decision Table Testing — TC-10…TC-13, TC-19…TC-22 |
+| **Techniques / TCs** | Boundary Value Analysis, Decision Table Testing — TC-10…TC-13, TC-19…TC-22; supplementary TC-43 (5 seats) and Rule R3 cases TC-48, TC-49 |
 | **Evidence** | `06_seat_selection_dialog.png`, `07_booking_submitted_pending.png` |
 
 ## S-04 — Admin reviews and confirms a pending booking
@@ -102,10 +102,10 @@ A **test scenario** is a high-level, end-user-oriented situation that describes 
 | **Objective** | Verify add / edit / remove rules, including price, description and showtime boundaries. |
 | **Preconditions** | Admin is signed in. |
 | **Input data** | Prices 99, 100, 10000, 10001; description lengths 500/501; past showtime; changed showtime after a booking exists; invalid genre; non-integer price. |
-| **Steps** | 1. Open the **Movie catalogue** tab and use **Add movie**. 2. Submit each boundary value. 3. Edit a movie that already has a booking and change its showtime. 4. Remove a movie and verify it is archived, not deleted. |
+| **Steps** | 1. Open the **Movie catalogue** tab and use **Add movie**. 2. Submit each boundary value. 3. Edit a movie that already has a booking via `PUT /api/admin/movies/{id}` and change its showtime. 4. Remove a movie and verify it is archived, not deleted. |
 | **Expected result** | Only price 100–10,000, description ≤ 500 chars and future showtimes are accepted; changing a showtime after a booking exists → `409`; removal sets `active = false` and preserves historical bookings. |
 | **Postconditions** | Valid listings added; invalid input rejected without creating a movie. |
-| **Techniques / TCs** | Boundary Value Analysis, Error Guessing — TC-14…TC-18, TC-35, TC-36 |
+| **Techniques / TCs** | Boundary Value Analysis, Error Guessing — TC-14…TC-18, TC-35, TC-36; supplementary TC-42, TC-44, TC-45 |
 | **Evidence** | `reports/blackbox_results.xlsx` (TC-14…TC-18, TC-35, TC-36) |
 
 ## S-08 — Unauthorised or malformed requests are rejected
@@ -151,3 +151,19 @@ A **test scenario** is a high-level, end-user-oriented situation that describes 
 | S-07 Catalogue management | | ✓ | | | | ✓ |
 | S-08 Access control | | | ✓ | | | ✓ |
 | S-09 Wildcard search | | | | | | ✓ |
+
+## Supplementary cases added after review (TC-38 … TC-49)
+
+These 12 cases were added to close the gaps identified in review. All passed.
+
+| Case(s) | Scenario | Gap closed |
+|---|---|---|
+| TC-38, TC-39 | S-01 Registration | Name upper boundary: 80 valid / 81 rejected |
+| TC-40, TC-41 | S-01 Registration | Password upper boundary: 64 valid / 65 rejected |
+| TC-46, TC-47 | S-01 Registration | Documented 72-byte UTF-8 password boundary: 72 valid / 73 rejected |
+| TC-42 | S-07 Catalogue management | Description upper boundary: 500 valid (501 already covered by TC-18) |
+| TC-43 | S-03 Seat reservation | Seat-count interior boundary: 5 seats valid |
+| TC-44, TC-45 | S-07 Catalogue management | Price interior boundaries: 101 and 9,999 valid |
+| TC-48, TC-49 | S-03 Seat reservation | Decision Table **Rule R3** — invalid/unknown `movie_id` must be rejected (`400`/`404`) |
+
+> **Note on invalid transitions:** in S-04…S-06 an invalid transition (for example confirming an already confirmed booking, or re-cancelling a cancelled one) returns `409` and leaves the booking in its **existing** state; it never advances to another state.

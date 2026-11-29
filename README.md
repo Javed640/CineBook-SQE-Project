@@ -130,11 +130,7 @@ Member 3 testing deliverables are organized as follows:
 
 The repository contains the application source code, templates, static assets, test plans, API testing collection, documentation, reports, and screenshots.
 
-## 8. Scope for SQE Assignment 3
 
-This repository includes the testing artifacts completed by the group. Member 3's deliverables include the Postman API collection and test results, API endpoint documentation, JMeter test plans and CSV results, and the performance comparison report with screenshots. Other assignment deliverables are handled by their respective group members.
-
-## 9. Resetting Demo Data
 
 Resetting the local database may remove existing demo users, movies, reservations, and other test data. Back up any data you need before resetting it.
 

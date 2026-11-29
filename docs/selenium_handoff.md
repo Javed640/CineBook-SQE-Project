@@ -1,6 +1,8 @@
 # Selenium Automation Handoff — Member 1 → Member 2
 
-**Branch:** `testing/blackbox` · **Prepared:** 2026-11-28 · **Source suite:** `tests/blackbox_test_cases.xlsx` (37 cases)
+**Branch:** `testing/blackbox` · **Prepared:** 2026-11-28 · **Source suite:** `tests/blackbox_test_cases.xlsx` (49 cases after review)
+
+> **Actual automation (verified):** Member 2 automated only **TC-01, TC-03, TC-04, TC-05, TC-13 and TC-26**, as recorded in `reports/Member_2_Javed_Ali/Selenium_Report.md` (branch `testing/whitebox-selenium`). Those six are marked `Yes` in the workbook; every other case is marked `No`. The table below remains the original handoff recommendation.
 
 This document fulfils task 14: *share selected test cases with Member 2 for Selenium automation*. The full manual suite remains the authoritative specification; the cases below are the subset judged stable, repeatable and valuable to automate in the browser.
 
@@ -34,10 +36,12 @@ Cases blocked by HTML5 client-side validation, cases with no UI path (pure API g
 | TC-31 | Rejection and rebooking journey | admin rejects (`button` “Reject”), then customer rebooks the released seat | rejection toast; seat re-enabled; new booking is `Pending` |
 | TC-32 | Duplicate e-mail different case | register using an existing e-mail in upper case | `#auth-message` = “Email already registered.” |
 | TC-34 | Mismatched password confirmation | confirm field different from password | `#auth-message` = “Passwords do not match.” |
-| TC-36 | Showtime change blocked after booking | edit a booked movie via `#edit` → `#movie-showtime` → save | `#movie-form-error` = “Cannot change showtime after a booking exists…” |
+| TC-36 | Showtime change blocked after booking | edit a booked movie via `#edit` → `#movie-showtime` → save (UI issues `PUT /api/admin/movies/{id}`) | `#movie-form-error` = “Cannot change showtime after a booking exists…” |
 | TC-37 | Script-like text in name | register with `<script>alert(1)</script>` as name | account created; no alert dialog; name rendered as plain text |
+| TC-42 | Description upper boundary (500 chars) | admin add movie, fill `#movie-description` with 500 characters | `#toast` = “Movie saved.” |
+| TC-43 | Five-seat booking | select five enabled `.seat` buttons in the booking dialog | `#selected-seats` lists five labels; booking created |
 
-**Recommended automation count:** 19 cases (the TC-15/TC-16 pair counts as two).
+**Recommended automation count:** 21 cases (the TC-15/TC-16 pair counts as two).
 
 ## Test-data and environment notes for Member 2
 
@@ -52,9 +56,10 @@ Cases blocked by HTML5 client-side validation, cases with no UI path (pure API g
 
 | Case(s) | Reason |
 |---|---|
-| TC-02, TC-06, TC-08, TC-14, TC-17, TC-18, TC-35 | HTML5 `type=email` / `minlength` / `maxlength` / `min` / `max` / `datetime-local` constraints block these inputs in the browser; validation is still verified through the API. |
-| TC-10, TC-11, TC-19, TC-20, TC-21, TC-22, TC-23, TC-25, TC-27, TC-28 | No reachable UI path (disabled submit, 6-seat cap, disabled seats, no guest/admin booking page, button disappears after review) — verify via API/Postman. |
+| TC-02, TC-06, TC-08, TC-14, TC-17, TC-18, TC-35, TC-39, TC-41 | HTML5 `type=email` / `minlength` / `maxlength` / `min` / `max` / `datetime-local` constraints block these inputs in the browser; validation is still verified through the API. |
+| TC-10, TC-11, TC-19, TC-20, TC-21, TC-22, TC-23, TC-25, TC-27, TC-28, TC-48, TC-49 | No reachable UI path (disabled submit, 6-seat cap, disabled seats, no guest/admin booking page, button disappears after review, movie_id is not user-supplied in the UI) — verify via API/Postman. |
 | TC-33 | Browser search is client-side; the defect exists only in `GET /api/movies?search=`. Automate as an API regression check. |
+| TC-38, TC-40, TC-44, TC-45, TC-46, TC-47 | Supplementary positive boundaries are valid but add little UI regression value; keep as API smoke checks. |
 
 ## Definition of done for Member 2
 

@@ -8,8 +8,8 @@
 
 | Metric | Value |
 |---|---|
-| Test cases executed | 37 |
-| Passed | 36 |
+| Test cases executed | 49 (37 original + 12 supplementary after review) |
+| Passed | 48 |
 | Failed | 1 |
 | Defects raised | **1 (DR-01)** |
 | Defect status | Open — awaiting fix by the development owner |
@@ -43,15 +43,15 @@
 
 ### Actual result
 
-- `search=%25` returned **all 10 active movies** present at execution time (8 seeded + 2 boundary-test listings).
-- `search=_` also returned **all 10 active movies**.
+- `search=%25` returned **every active movie** in the catalogue (10 at the first execution; 13 at evidence re-capture after the supplementary test data).
+- `search=_` also returned **every active movie** (same counts).
 - `search=%25zzz` returned 0 movies (the wildcard still behaved as a wildcard, but the trailing text filtered the set).
 - Control searches behaved correctly: `search=Avengers` → 1 movie; `search=NoSuchMovieTitleXYZ` → 0 movies; `search=zootopia` → 1 movie (case-insensitive match works).
 
 ### Evidence
 
-- `reports/blackbox_screenshots/10_defect_percent_wildcard_search.png` — full movie list returned for `search=%25`.
-- `reports/blackbox_screenshots/11_defect_underscore_wildcard_search.png` — full movie list returned for `search=_`.
+- `reports/blackbox_screenshots/10_defect_percent_wildcard_search.png` — annotated banner shows the exact request `GET /api/movies?search=%25`, the query value `% (percent)` and the observed count, followed by the full movie list.
+- `reports/blackbox_screenshots/11_defect_underscore_wildcard_search.png` — separately captured with `GET /api/movies?search=_`, query value `_ (underscore)` visible in its own banner. The two screenshots are distinct and each shows its query.
 - `reports/blackbox_results.xlsx`, row TC-33 — expected/actual/status = Fail, linked to DR-01.
 
 ### Impact
@@ -79,9 +79,9 @@ Alternatively, use a literal contains operator (e.g. `Movie.title.contains(searc
 
 | Observation | Conclusion |
 |---|---|
-| `PATCH /api/admin/movies/{id}` returned `405` during the first execution attempt. | Test-harness error: the documented method is `PUT`. The harness was corrected and the re-run case (TC-36) passed. Not a product defect. |
+| `PATCH /api/admin/movies/{id}` returned `405` during the first execution attempt. | Test-harness error: the documented method is `PUT`. The harness and the TC-36 test steps were corrected to `PUT`; the re-run returned HTTP 409 as expected. Not a product defect. |
 | Browser registration form blocked a 1-character name and a 7-character password before sending a request. | HTML5 client-side `minlength`; the API itself correctly rejects both (TC-06, TC-08). Expected behaviour. |
-| Script-like text in the name field was stored verbatim. | Correct: the UI renders user data with `textContent`, so the text is inert. No XSS observed (TC-37). |
+| Script-like text in the name field was stored verbatim. | Correct: the UI renders user data with `textContent`, so the text is inert. No XSS observed (TC-37). Verified in the UI: `reports/blackbox_screenshots/15_tc37_script_text_rendered_safely.png` shows `<script>alert(1)</script>` displayed literally in the admin booking table with no alert dialog. |
 | Rejected/cancelled bookings cannot be confirmed, rejected again, or cancelled again. | Expected state-machine guards documented in the README (TC-25, TC-27, TC-28). |
 
 ---
@@ -91,9 +91,9 @@ Alternatively, use a literal contains operator (e.g. `Movie.title.contains(searc
 | Technique | Cases | Defects |
 |---|---:|---:|
 | Equivalence Partitioning | 5 | 0 |
-| Boundary Value Analysis | 13 | 0 |
-| Decision Table Testing | 5 | 0 |
+| Boundary Value Analysis | 23 | 0 |
+| Decision Table Testing | 7 | 0 |
 | State Transition Testing | 6 | 0 |
 | Scenario-Based Testing | 2 | 0 |
 | Error Guessing | 6 | 1 (DR-01) |
-| **Total** | **37** | **1** |
+| **Total** | **49** | **1** |
