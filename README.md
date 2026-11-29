@@ -140,4 +140,4 @@ Resetting the local database may remove existing demo users, movies, reservation
 
 ## 10. Important Note
 
-CineBook is an educational project intended for Software Quality Engineering practice. It is not intended for production use.
+
