@@ -1,3 +1,67 @@
+name: CineBook SQE CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testing:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [White-box, Selenium, Postman, JMeter]
+
+    env:
+      TZ: UTC
+      # These credentials are exclusively for a fresh local demo database.
+      CINEBOOK_TEST_PASSWORD: CineBookCI@12345
+      CINEBOOK_ADMIN_EMAIL: admin@cinema.com
+      CINEBOOK_ADMIN_PASSWORD: Admin@1234
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          mkdir -p ci-results
+
+      - name: Run white-box tests and measure coverage
+        if: matrix.suite == 'White-box'
+        run: |
+          python -m pip install pytest pytest-cov
+          python -m pytest tests/whitebox -v --junitxml=ci-results/whitebox.xml \
+            --cov=app --cov-branch --cov-report=term-missing \
+            --cov-report=xml:ci-results/coverage.xml \
+            --cov-report=html:ci-results/coverage-html
+
+      - name: Set up Node.js
+        if: matrix.suite == 'Selenium' || matrix.suite == 'Postman'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Start Flask and wait for health check
+        if: matrix.suite != 'White-box'
+        run: |
+          python -u run.py > ci-results/flask.log 2>&1 &
           echo $! > "$RUNNER_TEMP/cinebook.pid"
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:5000/api/health; then
@@ -30,95 +94,3 @@
         run: |
           set -o pipefail
           xvfb-run -a -s '-screen 0 1920x1080x24' bash -c '
-            openbox >/dev/null 2>&1 &
-            sleep 1
-            failed=0
-            for test in login search invalid_search registration booking cancellation; do
-              node "$test.test.js" || failed=1
-            done
-            exit "$failed"
-          ' 2>&1 | tee ../../ci-results/selenium.log
-
-      - name: Collect fresh Selenium screenshots
-        if: always() && matrix.suite == 'Selenium'
-        run: |
-          mkdir -p ci-results/selenium-screenshots
-          # Copy only new or changed evidence, not committed screenshots.
-          git ls-files --modified --others --exclude-standard -z -- reports/Member_2_Javed_Ali/screenshots/ | while IFS= read -r -d '' file; do
-            if [[ -f "$file" && "$file" == *.png ]]; then
-              cp "$file" ci-results/selenium-screenshots/
-            fi
-          done
-
-      - name: Run Postman collection with Newman
-        if: matrix.suite == 'Postman'
-        run: |
-          npm install --global newman@6
-          printf '%s\n' '{"name":"CI","values":[{"key":"baseUrl","value":"http://127.0.0.1:5000","enabled":true}]}' > "$RUNNER_TEMP/postman-env.json"
-          newman run tests/postman/CineBook_Postman_Collection.json \
-            --environment "$RUNNER_TEMP/postman-env.json" \
-            --reporters cli,json,junit \
-            --reporter-json-export ci-results/postman.json \
-            --reporter-junit-export ci-results/postman.xml
-
-      - name: Set up Java
-        if: matrix.suite == 'JMeter'
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Install Apache JMeter 5.6.3
-        if: matrix.suite == 'JMeter'
-        run: |
-          cd "$RUNNER_TEMP"
-          base=https://archive.apache.org/dist/jmeter/binaries
-          file=apache-jmeter-5.6.3.tgz
-          curl --fail --location --retry 3 "$base/$file" -o "$file"
-          curl --fail --location --retry 3 "$base/$file.sha512" -o "$file.sha512"
-          expected=$(grep -Eo '[a-fA-F0-9]{128}' "$file.sha512" | head -1)
-          printf '%s  %s\n' "$expected" "$file" | sha512sum --check -
-          tar -xzf "$file"
-          echo "$RUNNER_TEMP/apache-jmeter-5.6.3/bin" >> "$GITHUB_PATH"
-
-      - name: Run 5-user and 20-user performance tests
-        if: matrix.suite == 'JMeter'
-        run: |
-          jmeter -n -t tests/jmeter/CineBook_Performance_Test.jmx \
-            -l ci-results/jmeter-5.csv -j ci-results/jmeter-5.log \
-            -e -o ci-results/jmeter-5-html
-          jmeter -n -t tests/jmeter/CineBook_20_Users.jmx \
-            -l ci-results/jmeter-20.csv -j ci-results/jmeter-20.log \
-            -e -o ci-results/jmeter-20-html
-
-      - name: Validate JMeter sample counts and HTTP success
-        if: matrix.suite == 'JMeter'
-        run: |
-          python - <<'PY'
-          import csv
-          from pathlib import Path
-          failed = False
-          for users, expected in [(5, 50), (20, 200)]:
-              with Path(f'ci-results/jmeter-{users}.csv').open(newline='') as f:
-                  rows = list(csv.DictReader(f))
-              errors = sum(r['success'].lower() != 'true' or r['responseCode'] != '200' for r in rows)
-              print(f'{users} users: {len(rows)}/{expected} samples; {errors} errors')
-              failed |= len(rows) != expected or errors != 0
-          raise SystemExit(int(failed))
-          PY
-
-      - name: Stop local Flask server
-        if: always() && matrix.suite != 'White-box'
-        run: |
-          if [ -f "$RUNNER_TEMP/cinebook.pid" ]; then
-            kill "$(cat "$RUNNER_TEMP/cinebook.pid")" 2>/dev/null || true
-          fi
-
-      - name: Upload test evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cinebook-${{ matrix.suite }}-results
-          path: ci-results/
-          if-no-files-found: warn
-          retention-days: 14
