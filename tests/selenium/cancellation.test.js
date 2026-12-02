@@ -463,45 +463,41 @@ async function testCancellation() {
 
         // Step 9: Find the exact new booking
 
+ 
+        // Step 9: Find the exact new booking
+
         currentStep = 'Find booking in admin panel';
 
-        const adminRow = await admin.wait(async () => {
-
-            const rows = await admin.findElements(
-                By.css('#admin-booking-list tr')
-            );
-
-            for (const row of rows) {
-
-                const cells = await row.findElements(
-                    By.css('td')
-                );
-
-                if (cells.length < 6) continue;
-
-                const idText = await cells[0].getText();
-
-                const id = idText.match(/CB-\d+/i)?.[0];
-
-                if (id?.toUpperCase() === bookingID) {
-                    return row;
-                }
-            }
-
-            return false;
-
-        }, 10000, 'Booking not found in admin panel');
-
-
-        // Step 10: Confirm booking
-
-        currentStep = 'Admin confirms booking';
-
-        const confirmButton = await adminRow.findElement(
-            By.xpath('.//button[normalize-space()="Confirm"]')
+        const confirmLocator = By.xpath(
+            `//*[@id="admin-booking-list"]/tr[td[1][normalize-space()="#${bookingID}"]]//button[normalize-space()="Confirm"]`
         );
 
-        await safeClick(admin, confirmButton);
+        await admin.wait(async () => {
+            try {
+                const buttons = await admin.findElements(confirmLocator);
+
+                if (buttons.length === 0) return false;
+
+                currentStep = 'Admin confirms booking';
+
+                await safeClick(admin, buttons[0]);
+
+                return true;
+
+            } catch (error) {
+
+                if (error.name === 'StaleElementReferenceError') {
+
+                    currentStep = 'Find booking in admin panel';
+
+                    return false;
+                }
+
+                throw error;
+            }
+
+        }, 15000, 'Could not confirm the exact new booking in admin panel', 200);
+
 
         const adminToast = await admin.findElement(
             By.id('toast')
